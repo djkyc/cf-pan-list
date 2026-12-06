@@ -29,8 +29,5 @@
   // Default storage. The first-run setup creates an R2 mount at "/" using this binding.
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cf-pan" }]
 
-  // Optional: remote driver plugins (separate Workers, see docs/PLUGIN_SPEC.md §14).
-  // Add a service binding per plugin and list the binding names in REMOTE_DRIVERS, e.g.
-  // "services": [{ "binding": "DRIVER_FTP", "service": "cf-pan-driver-ftp", "entrypoint": "Driver" }],
-  // "vars": { "REMOTE_DRIVERS": "DRIVER_FTP" }
+  // Remote driver plugins (optional): see "Host 侧" in docs/PLUGIN_SPEC.md §14.
 }
