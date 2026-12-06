@@ -14,12 +14,7 @@
     ],
     "categories": [
       "storage"
-    ],
-    "bindings": {
-      "REMOTE_DRIVERS": {
-        "description": "可选。远程驱动插件的 Service Binding 名称，逗号分隔；不使用远程插件请留空。见 [插件规范](https://github.com/haradakashiwa/cf-pan/blob/main/docs/PLUGIN_SPEC.md)。"
-      }
-    }
+    ]
   },
   "scripts": {
     "dev": "pnpm --parallel -r --filter @cf-pan/web --filter @cf-pan/server dev",

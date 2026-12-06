@@ -406,6 +406,8 @@ export default { fetch: () => new Response("cf-pan driver: " + plugin.manifest.n
 "vars": { "REMOTE_DRIVERS": "DRIVER_FOO" }
 ```
 
+`REMOTE_DRIVERS` 默认不在配置中（等同于空），只有使用远程插件时才需要添加。请在仓库的 `wrangler.jsonc` 中修改：每次部署都会用配置文件覆盖在 Cloudflare 控制台设置的变量和绑定。
+
 重新部署 Host 后，该驱动会出现在"添加挂载"的驱动列表中（标记为 remote）。插件升级只需重新部署插件 Worker。
 
 ### 14.3 RPC 协议
