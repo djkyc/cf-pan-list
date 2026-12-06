@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --config ../../wrangler.jsonc --persist-to .wrangler/state",
+    "deploy": "wrangler deploy --config ../../wrangler.jsonc",
     "typecheck": "tsc -p .",
-    "cf-typegen": "wrangler types",
-    "db:migrate": "wrangler d1 migrations apply DB --remote",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local"
+    "cf-typegen": "wrangler types --config ../../wrangler.jsonc",
+    "db:migrate": "wrangler d1 migrations apply DB --remote --config ../../wrangler.jsonc",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --config ../../wrangler.jsonc --persist-to .wrangler/state"
   },
   "dependencies": {
     "@cf-pan/driver-115": "workspace:*",

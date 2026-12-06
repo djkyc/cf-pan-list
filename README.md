@@ -8,6 +8,8 @@
 
 无需服务器，一条命令部署到 Cloudflare 全球边缘网络。
 
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/haradakashiwa/cf-pan)
+
 ![文件列表](docs/images/files.png)
 
 </div>
@@ -78,24 +80,40 @@
 
 ## 🚀 部署
 
+### 一键部署（推荐）
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/haradakashiwa/cf-pan)
+
+点击按钮后，Cloudflare 会：
+
+1. 把本仓库复制到你的 GitHub / GitLab 账号下；
+2. 自动创建 D1 数据库和 R2 存储桶，并写入配置；
+3. 构建前端、执行数据库迁移、部署 Worker，并为之后的提交开启自动部署（Workers Builds）。
+
+部署向导会预填构建命令 `pnpm run build` 和部署命令 `pnpm run deploy`，保持默认即可。完成后打开 Worker 地址，首次访问会进入初始化页面创建管理员，同时自动把 R2 挂载到 `/`。
+
+> 签名密钥 `JWT_SECRET` 可以不配置：首次运行时会自动生成一个随机密钥并保存在 D1 中。如果想自己指定，部署后在 Worker 的「设置 → 变量和机密」中添加。
+
+### 手动部署
+
 需要 Node 20+、pnpm 9+ 和一个 Cloudflare 账号。
 
 ```bash
 git clone https://github.com/haradakashiwa/cf-pan.git && cd cf-pan
 pnpm install
-
-cd apps/server
 npx wrangler login
-npx wrangler d1 create cf-pan            # 把输出的 database_id 填进 apps/server/wrangler.jsonc
+
+npx wrangler d1 create cf-pan            # 把输出的 database_id 填进根目录的 wrangler.jsonc
 npx wrangler r2 bucket create cf-pan
 npx wrangler secret put JWT_SECRET       # 可选：不设置则自动生成并保存在 D1
-cd ../..
 
-pnpm db:migrate                          # 在远程 D1 建表
-pnpm deploy                              # 构建前端并部署 Worker
+pnpm run build                           # 构建前端
+pnpm run deploy                          # 执行 D1 迁移并部署 Worker
 ```
 
-打开 Worker 地址，首次访问会进入初始化页面创建管理员，同时自动把 R2 挂载到 `/`。之后在「管理 → 存储挂载」中添加其它存储。
+> 注意是 `pnpm run deploy`。`pnpm deploy` 是 pnpm 的内置命令，不会执行本项目的部署脚本。
+
+打开 Worker 地址完成初始化，之后在「管理 → 存储挂载」中添加其它存储。
 
 ## 💻 本地开发
 
@@ -108,7 +126,7 @@ pnpm dev      # wrangler dev (:8787) + vite (:5173)，/api、/d、/dav 代理到
 8787 端口被占用时，可以换一组端口：
 
 ```bash
-cd apps/server && npx wrangler dev --port 8799
+cd apps/server && npx wrangler dev --config ../../wrangler.jsonc --persist-to .wrangler/state --port 8799
 cd apps/web && BACKEND_PORT=8799 npx vite --port 5180
 ```
 
@@ -160,6 +178,7 @@ export default defineDriver<{ url: string }>({
 ## 🏗 架构
 
 ```
+wrangler.jsonc  Worker 配置（D1、R2、静态资源；一键部署按钮读取它）
 apps/server     Hono Worker：鉴权、虚拟文件系统、挂载管理、下载代理、WebDAV（D1 存元数据）
 apps/web        Vite + React 19 + Tailwind v4 + shadcn/ui（以 Workers Static Assets 提供）
 packages/sdk    @cf-pan/sdk：驱动插件 SDK（类型、错误、哈希 / 流工具、远程插件入口）

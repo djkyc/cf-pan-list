@@ -401,7 +401,7 @@ export default { fetch: () => new Response("cf-pan driver: " + plugin.manifest.n
 ### 14.2 Host 侧
 
 ```jsonc
-// apps/server/wrangler.jsonc
+// wrangler.jsonc（仓库根目录）
 "services": [{ "binding": "DRIVER_FOO", "service": "cf-pan-driver-foo", "entrypoint": "Driver" }],
 "vars": { "REMOTE_DRIVERS": "DRIVER_FOO" }
 ```
@@ -430,7 +430,7 @@ export default { fetch: () => new Response("cf-pan driver: " + plugin.manifest.n
 
 1. 把插件放入 `plugins/<name>`（workspace 包）；或安装 npm 包并把包名加入 `scripts/extra-plugins.json`（字符串数组）。
 2. 运行 `pnpm gen:plugins && pnpm install`：脚本会重新生成 `apps/server/src/plugins.ts` 并更新服务端依赖。**不要手工编辑 `plugins.ts`。**
-3. `pnpm typecheck && pnpm deploy`。
+3. `pnpm typecheck && pnpm run deploy`（注意是 `pnpm run deploy`：`pnpm deploy` 是 pnpm 的内置命令）。
 
 ## 16. 安全要求
 

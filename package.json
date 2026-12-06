@@ -2,21 +2,38 @@
   "name": "cf-pan",
   "private": true,
   "version": "0.1.0",
-  "description": "Open-source cloud drive on Cloudflare Workers. R2 by default, pluggable storage drivers.",
+  "description": "Open-source cloud drive on Cloudflare Workers: R2 by default, 82 storage drivers, WebDAV.",
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@9.12.1",
+  "cloudflare": {
+    "label": "cf-pan 网盘",
+    "products": [
+      "Workers",
+      "D1",
+      "R2"
+    ],
+    "categories": [
+      "storage"
+    ],
+    "bindings": {
+      "REMOTE_DRIVERS": {
+        "description": "可选。远程驱动插件的 Service Binding 名称，逗号分隔；不使用远程插件请留空。见 [插件规范](https://github.com/haradakashiwa/cf-pan/blob/main/docs/PLUGIN_SPEC.md)。"
+      }
+    }
+  },
   "scripts": {
     "dev": "pnpm --parallel -r --filter @cf-pan/web --filter @cf-pan/server dev",
     "build": "pnpm --filter @cf-pan/web build",
-    "deploy": "pnpm build && pnpm --filter @cf-pan/server run deploy",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
     "typecheck": "pnpm -r typecheck",
-    "db:migrate": "pnpm --filter @cf-pan/server db:migrate",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
     "db:migrate:local": "pnpm --filter @cf-pan/server db:migrate:local",
     "gen:plugins": "node scripts/gen-plugins.mjs",
     "check:plugins": "tsx scripts/check-plugins.mts",
     "docs:drivers": "tsx scripts/gen-drivers-doc.mts"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "wrangler": "^4.171.0"
   }
 }
