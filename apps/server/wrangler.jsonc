@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-pan",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Frontend (apps/web) build output, served as static assets with SPA fallback.
+  // API, download and WebDAV routes are handled by the Worker first.
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/d/*", "/dav", "/dav/*"]
+  },
+
+  // Metadata: users, mounts, shares, settings, driver state.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cf-pan", "database_id": "REPLACE_WITH_YOUR_D1_ID", "migrations_dir": "migrations" }
+  ],
+
+  // Default storage. The first-run setup creates an R2 mount at "/" using this binding.
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cf-pan" }],
+
+  "vars": {
+    // Comma-separated Service Binding names of remote driver plugins (see docs/PLUGIN_SPEC.md §7).
+    "REMOTE_DRIVERS": ""
+  }
+
+  // Remote driver plugins are attached as service bindings, e.g.
+  // "services": [{ "binding": "DRIVER_FTP", "service": "cf-pan-driver-ftp", "entrypoint": "Driver" }]
+}

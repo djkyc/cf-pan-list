@@ -1,0 +1,22 @@
+{
+  "name": "cf-pan",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source cloud drive on Cloudflare Workers. R2 by default, pluggable storage drivers.",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@9.12.1",
+  "scripts": {
+    "dev": "pnpm --parallel -r --filter @cf-pan/web --filter @cf-pan/server dev",
+    "build": "pnpm --filter @cf-pan/web build",
+    "deploy": "pnpm build && pnpm --filter @cf-pan/server run deploy",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @cf-pan/server db:migrate",
+    "db:migrate:local": "pnpm --filter @cf-pan/server db:migrate:local",
+    "gen:plugins": "node scripts/gen-plugins.mjs",
+    "check:plugins": "tsx scripts/check-plugins.mts",
+    "docs:drivers": "tsx scripts/gen-drivers-doc.mts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
