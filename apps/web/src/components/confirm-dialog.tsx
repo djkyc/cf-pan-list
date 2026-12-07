@@ -8,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { t } from "@/lib/i18n";
 
 interface Props {
   open: boolean;
@@ -20,7 +21,7 @@ interface Props {
 }
 
 /** Destructive confirmation. Stays open until the caller closes it (so pending state is visible). */
-export function ConfirmDialog({ open, title, description, confirmLabel = "删除", pending, onOpenChange, onConfirm }: Props) {
+export function ConfirmDialog({ open, title, description, confirmLabel = t("删除"), pending, onOpenChange, onConfirm }: Props) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -29,7 +30,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "删除
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>取消</AlertDialogCancel>
+          <AlertDialogCancel>{t("取消")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={pending}

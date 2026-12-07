@@ -1,3 +1,5 @@
+import { locale } from "@/lib/i18n";
+
 export function formatSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return "-";
   const units = ["B", "KB", "MB", "GB", "TB", "PB"];
@@ -10,16 +12,17 @@ export function formatSize(bytes: number): string {
   return `${i === 0 ? n : n.toFixed(n < 10 ? 2 : 1)} ${units[i]}`;
 }
 
-const dateFmt = new Intl.DateTimeFormat("zh-CN", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const dateFmts = new Map<string, Intl.DateTimeFormat>();
 
 export function formatDate(ms?: number | null): string {
-  return ms ? dateFmt.format(new Date(ms)) : "-";
+  if (!ms) return "-";
+  const loc = locale();
+  let fmt = dateFmts.get(loc);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(loc, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    dateFmts.set(loc, fmt);
+  }
+  return fmt.format(new Date(ms));
 }
 
 export function joinPath(dir: string, name: string): string {

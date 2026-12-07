@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { ApiError, api, authHeaders, errorMessage, parseResponse } from "./api";
 import { joinPath } from "./format";
+import { t } from "./i18n";
 import { listKey, queryClient } from "./query";
 
 /** Above this size, use multipart when the storage supports it (Workers reject bodies > 100 MB). */
@@ -94,7 +95,7 @@ async function run(t: UploadTask) {
 
 /** PUT with XHR so we get upload progress events. */
 function xhrPut<T>(
-  t: UploadTask,
+  task: UploadTask,
   url: string,
   body: Blob,
   headers: Record<string, string>,
@@ -109,9 +110,9 @@ function xhrPut<T>(
       const res = new Response(xhr.responseText, { status: xhr.status });
       parseResponse<T>(res).then(resolve, reject);
     };
-    xhr.onerror = () => reject(new ApiError(0, "NETWORK", "网络错误"));
-    xhr.onabort = () => reject(new ApiError(0, "ABORTED", "已取消"));
-    aborters.set(t.id, () => xhr.abort());
+    xhr.onerror = () => reject(new ApiError(0, "NETWORK", t("网络错误")));
+    xhr.onabort = () => reject(new ApiError(0, "ABORTED", t("已取消")));
+    aborters.set(task.id, () => xhr.abort());
     xhr.send(body);
   });
 }

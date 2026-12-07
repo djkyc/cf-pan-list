@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { formatSize } from "@/lib/format";
 import { cancelUpload, clearFinishedUploads, useUploads, type UploadTask } from "@/lib/upload";
+import { t } from "@/lib/i18n";
 
 function StatusIcon({ task }: { task: UploadTask }) {
   switch (task.status) {
@@ -19,13 +20,20 @@ function StatusIcon({ task }: { task: UploadTask }) {
   }
 }
 
-const STATUS_TEXT: Record<UploadTask["status"], string> = {
-  pending: "等待中",
-  uploading: "上传中",
-  done: "已完成",
-  error: "失败",
-  canceled: "已取消",
-};
+function statusText(status: UploadTask["status"]): string {
+  switch (status) {
+    case "pending":
+      return t("等待中");
+    case "uploading":
+      return t("上传中");
+    case "done":
+      return t("已完成");
+    case "error":
+      return t("失败");
+    case "canceled":
+      return t("已取消");
+  }
+}
 
 /** Floating upload queue in the bottom-right corner. */
 export function UploadPanel() {
@@ -33,18 +41,18 @@ export function UploadPanel() {
   const [collapsed, setCollapsed] = useState(false);
   if (tasks.length === 0) return null;
 
-  const active = tasks.filter((t) => t.status === "uploading" || t.status === "pending").length;
+  const active = tasks.filter((x) => x.status === "uploading" || x.status === "pending").length;
 
   return (
     <div className="fixed right-4 bottom-4 z-50 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-lg">
       <div className="flex items-center gap-2 border-b px-3 py-2">
-        <span className="text-sm font-medium">{active > 0 ? `正在上传 ${active} 个文件` : "上传完成"}</span>
+        <span className="text-sm font-medium">{active > 0 ? t("正在上传 {count} 个文件", { count: active }) : t("上传完成")}</span>
         <div className="ml-auto flex items-center">
-          <Button variant="ghost" size="icon-sm" aria-label={collapsed ? "展开" : "收起"} onClick={() => setCollapsed(!collapsed)}>
+          <Button variant="ghost" size="icon-sm" aria-label={collapsed ? t("展开") : t("收起")} onClick={() => setCollapsed(!collapsed)}>
             {collapsed ? <ChevronUp /> : <ChevronDown />}
           </Button>
           {active === 0 && (
-            <Button variant="ghost" size="icon-sm" aria-label="关闭" onClick={clearFinishedUploads}>
+            <Button variant="ghost" size="icon-sm" aria-label={t("关闭")} onClick={clearFinishedUploads}>
               <X />
             </Button>
           )}
@@ -53,29 +61,29 @@ export function UploadPanel() {
       {!collapsed && (
         <ScrollArea className="max-h-72">
           <ul className="divide-y">
-            {tasks.map((t) => {
-              const pct = t.file.size > 0 ? Math.min(100, Math.round((t.loaded / t.file.size) * 100)) : 100;
+            {tasks.map((task) => {
+              const pct = task.file.size > 0 ? Math.min(100, Math.round((task.loaded / task.file.size) * 100)) : 100;
               return (
-                <li key={t.id} className="grid gap-1.5 px-3 py-2">
+                <li key={task.id} className="grid gap-1.5 px-3 py-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <StatusIcon task={t} />
-                    <span className="min-w-0 flex-1 truncate" title={t.file.name}>
-                      {t.file.name}
+                    <StatusIcon task={task} />
+                    <span className="min-w-0 flex-1 truncate" title={task.file.name}>
+                      {task.file.name}
                     </span>
-                    {(t.status === "pending" || t.status === "uploading") && (
-                      <Button variant="ghost" size="icon-xs" aria-label="取消" onClick={() => cancelUpload(t.id)}>
+                    {(task.status === "pending" || task.status === "uploading") && (
+                      <Button variant="ghost" size="icon-xs" aria-label={t("取消")} onClick={() => cancelUpload(task.id)}>
                         <X />
                       </Button>
                     )}
                   </div>
-                  {t.status === "uploading" && <Progress value={pct} className="h-1.5" />}
+                  {task.status === "uploading" && <Progress value={pct} className="h-1.5" />}
                   <div className="flex justify-between text-xs text-muted-foreground">
-                    <span className={t.status === "error" ? "truncate text-destructive" : undefined} title={t.error}>
-                      {t.status === "error" ? t.error : STATUS_TEXT[t.status]}
+                    <span className={task.status === "error" ? "truncate text-destructive" : undefined} title={task.error}>
+                      {task.status === "error" ? task.error : statusText(task.status)}
                     </span>
                     <span className="shrink-0 tabular-nums">
-                      {t.status === "uploading" ? `${formatSize(t.loaded)} / ` : ""}
-                      {formatSize(t.file.size)}
+                      {task.status === "uploading" ? `${formatSize(task.loaded)} / ` : ""}
+                      {formatSize(task.file.size)}
                     </span>
                   </div>
                 </li>

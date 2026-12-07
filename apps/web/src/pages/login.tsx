@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { FullPageSpinner } from "@/components/full-page-spinner";
 import { useAuth } from "@/hooks/use-auth";
 import { api, errorMessage } from "@/lib/api";
+import { t } from "@/lib/i18n";
 import { AuthCard } from "./auth-card";
 
 export function LoginPage() {
@@ -24,15 +25,15 @@ export function LoginPage() {
 
   return (
     <AuthCard
-      title={`登录 ${info?.siteTitle || "cf-pan"}`}
-      description="使用你的账号登录网盘"
-      submitLabel="登录"
+      title={t("登录 {site}", { site: info?.siteTitle || "cf-pan" })}
+      description={t("使用你的账号登录网盘")}
+      submitLabel={t("登录")}
       pending={mutation.isPending}
       onSubmit={(username, password) => mutation.mutate({ username, password })}
       footer={
         info?.guestEnabled && (
           <Link to="/files" className="text-sm text-muted-foreground hover:underline">
-            以访客身份浏览
+            {t("以访客身份浏览")}
           </Link>
         )
       }

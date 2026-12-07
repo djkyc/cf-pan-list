@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { t } from "@/lib/i18n";
 import { SECRET_MASK, type ConfigField, type DriverManifest, type Mount, type MountInput } from "@/lib/types";
 
 type Values = Record<string, string | number | boolean>;
@@ -89,7 +90,7 @@ function FieldInput({
     control = (
       <Select value={String(value)} onValueChange={onChange} required={required}>
         <SelectTrigger id={id} className="w-full">
-          <SelectValue placeholder={field.placeholder ?? "请选择"} />
+          <SelectValue placeholder={field.placeholder ?? t("请选择")} />
         </SelectTrigger>
         <SelectContent>
           {field.options?.map((o) => (
@@ -119,7 +120,7 @@ function FieldInput({
         type={field.type === "password" ? "password" : field.type === "number" ? "number" : field.type === "url" ? "url" : "text"}
         autoComplete="off"
         required={required}
-        placeholder={isSecret(field) && hasSaved ? "已保存，留空保持不变" : field.placeholder}
+        placeholder={isSecret(field) && hasSaved ? t("已保存，留空保持不变") : field.placeholder}
         value={String(value)}
         onChange={(e) => onChange(field.type === "number" && e.target.value !== "" ? Number(e.target.value) : e.target.value)}
       />
@@ -199,54 +200,56 @@ export function MountFormSheet({ open, mount, drivers, pending, onOpenChange, on
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="border-b">
-          <SheetTitle>{mount ? "编辑挂载" : "添加挂载"}</SheetTitle>
-          <SheetDescription>将存储挂载到网盘的某个路径下</SheetDescription>
+          <SheetTitle>{mount ? t("编辑挂载") : t("添加挂载")}</SheetTitle>
+          <SheetDescription>{t("将存储挂载到网盘的某个路径下")}</SheetDescription>
         </SheetHeader>
         <ScrollArea className="min-h-0 flex-1">
           <form id="mount-form" onSubmit={submit} className="grid gap-4 p-4">
             <div className="grid gap-1.5">
-              <Label>存储驱动<span className="text-destructive">*</span></Label>
+              <Label>{t("存储驱动")}<span className="text-destructive">*</span></Label>
               <DriverPicker drivers={drivers} value={driverName} onChange={selectDriver} disabled={!!mount} />
               {driver?.description && <p className="text-xs text-muted-foreground">{driver.description}</p>}
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="mount-path">挂载路径<span className="text-destructive">*</span></Label>
+              <Label htmlFor="mount-path">{t("挂载路径")}<span className="text-destructive">*</span></Label>
               <Input id="mount-path" required value={path} onChange={(e) => setPath(e.target.value)} placeholder="/onedrive" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
-                <Label>下载方式</Label>
+                <Label>{t("下载方式")}</Label>
                 <Select value={mode} onValueChange={setMode}>
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value={DEFAULT_MODE}>
-                      驱动默认{driver?.defaultDownloadMode ? `（${driver.defaultDownloadMode === "proxy" ? "代理" : "重定向"}）` : ""}
+                      {driver?.defaultDownloadMode
+                        ? t("驱动默认（{mode}）", { mode: driver.defaultDownloadMode === "proxy" ? t("代理") : t("重定向") })
+                        : t("驱动默认")}
                     </SelectItem>
-                    <SelectItem value="redirect">302 重定向</SelectItem>
-                    <SelectItem value="proxy">Worker 代理</SelectItem>
+                    <SelectItem value="redirect">{t("302 重定向")}</SelectItem>
+                    <SelectItem value="proxy">{t("Worker 代理")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="mount-order">排序</Label>
+                <Label htmlFor="mount-order">{t("排序")}</Label>
                 <Input id="mount-order" type="number" value={order} onChange={(e) => setOrder(Number(e.target.value) || 0)} />
               </div>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="mount-remark">备注</Label>
+              <Label htmlFor="mount-remark">{t("备注")}</Label>
               <Input id="mount-remark" value={remark} onChange={(e) => setRemark(e.target.value)} />
             </div>
             <div className="flex items-center justify-between">
-              <Label htmlFor="mount-disabled">停用此挂载</Label>
+              <Label htmlFor="mount-disabled">{t("停用此挂载")}</Label>
               <Switch id="mount-disabled" checked={disabled} onCheckedChange={setDisabled} />
             </div>
 
             {driver && driver.config.length > 0 && (
               <>
                 <Separator />
-                <p className="text-sm font-medium">{driver.displayName} 配置</p>
+                <p className="text-sm font-medium">{t("{driver} 配置", { driver: driver.displayName })}</p>
                 {driver.config.map((f) => (
                   <FieldInput
                     key={f.key}
@@ -262,7 +265,7 @@ export function MountFormSheet({ open, mount, drivers, pending, onOpenChange, on
         </ScrollArea>
         <SheetFooter className="border-t">
           <Button type="submit" form="mount-form" disabled={!driver || pending}>
-            保存
+            {t("保存")}
           </Button>
         </SheetFooter>
       </SheetContent>

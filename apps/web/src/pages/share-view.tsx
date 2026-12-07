@@ -7,6 +7,7 @@ import { FileIcon } from "@/components/files/file-icon";
 import { FileView, sortItems, type SortState, type ViewMode } from "@/components/files/file-view";
 import { PathBreadcrumb } from "@/components/files/path-breadcrumb";
 import { PreviewDialog } from "@/components/files/preview-dialog";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import { PREVIEWABLE, fileKind, formatDate, formatSize, withQuery } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import type { FileItem } from "@/lib/types";
 
 const pwKey = (id: string) => `cf-pan-share-pw:${id}`;
@@ -29,18 +31,18 @@ function PasswordCard({ wrong, onSubmit }: { wrong: boolean; onSubmit: (pw: stri
     <Card className="mx-auto mt-16 w-full max-w-sm">
       <CardHeader>
         <Lock className="mb-2 size-6 text-muted-foreground" />
-        <CardTitle>请输入提取码</CardTitle>
-        <CardDescription>此分享已加密</CardDescription>
+        <CardTitle>{t("请输入提取码")}</CardTitle>
+        <CardDescription>{t("此分享已加密")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form id="share-pw" onSubmit={submit} className="grid gap-2">
-          <Input autoFocus value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={wrong} placeholder="提取码" />
-          {wrong && <p className="text-sm text-destructive">提取码错误</p>}
+          <Input autoFocus value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={wrong} placeholder={t("提取码")} />
+          {wrong && <p className="text-sm text-destructive">{t("提取码错误")}</p>}
         </form>
       </CardContent>
       <CardFooter>
         <Button type="submit" form="share-pw" className="w-full" disabled={!pw}>
-          访问
+          {t("访问")}
         </Button>
       </CardFooter>
     </Card>
@@ -60,13 +62,13 @@ function FileCard({ item, onPreview }: { item: FileItem; onPreview: () => void }
       <CardFooter className="justify-center gap-2">
         {PREVIEWABLE.has(fileKind(item)) && (
           <Button variant="outline" onClick={onPreview}>
-            预览
+            {t("预览")}
           </Button>
         )}
         {item.url && (
           <Button asChild>
             <a href={withQuery(item.url, "dl", "1")}>
-              <Download /> 下载
+              <Download /> {t("下载")}
             </a>
           </Button>
         )}
@@ -103,7 +105,7 @@ export function ShareViewPage() {
     item.isDir || !item.url
       ? []
       : [
-          { key: "download", label: "下载", icon: <Download />, onSelect: () => (window.location.href = withQuery(item.url!, "dl", "1")) },
+          { key: "download", label: t("下载"), icon: <Download />, onSelect: () => (window.location.href = withQuery(item.url!, "dl", "1")) },
         ];
 
   let body: React.ReactNode;
@@ -120,7 +122,7 @@ export function ShareViewPage() {
   } else if (q.error) {
     body = (
       <p className="mt-20 text-center text-muted-foreground">
-        {code === "EXPIRED" ? "分享已过期" : code === "NOT_FOUND" ? "分享不存在或已被取消" : errorMessage(q.error)}
+        {code === "EXPIRED" ? t("分享已过期") : code === "NOT_FOUND" ? t("分享不存在或已被取消") : errorMessage(q.error)}
       </p>
     );
   } else if (q.isPending) {
@@ -133,10 +135,10 @@ export function ShareViewPage() {
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <PathBreadcrumb path={path} rootLabel={q.data.share.name} onNavigate={goto} />
           <ToggleGroup type="single" variant="outline" size="sm" className="ml-auto" value={view} onValueChange={(v) => v && setView(v as ViewMode)}>
-            <ToggleGroupItem value="list" aria-label="列表视图">
+            <ToggleGroupItem value="list" aria-label={t("列表视图")}>
               <List />
             </ToggleGroupItem>
-            <ToggleGroupItem value="grid" aria-label="网格视图">
+            <ToggleGroupItem value="grid" aria-label={t("网格视图")}>
               <LayoutGrid />
             </ToggleGroupItem>
           </ToggleGroup>
@@ -156,9 +158,10 @@ export function ShareViewPage() {
           cf-pan
         </Link>
         {q.data?.share.expiresAt && (
-          <span className="ml-3 hidden text-xs text-muted-foreground sm:inline">有效期至 {formatDate(q.data.share.expiresAt)}</span>
+          <span className="ml-3 hidden text-xs text-muted-foreground sm:inline">{t("有效期至 {date}", { date: formatDate(q.data.share.expiresAt) })}</span>
         )}
         <div className="ml-auto">
+          <LanguageToggle />
           <ThemeToggle />
         </div>
       </header>

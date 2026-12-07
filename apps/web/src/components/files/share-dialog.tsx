@@ -10,18 +10,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { api, errorMessage } from "@/lib/api";
 import { absoluteUrl } from "@/lib/format";
 import type { FileItem, Share } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
-const EXPIRY_OPTIONS = [
-  { value: "0", label: "永久有效" },
-  { value: String(3600), label: "1 小时" },
-  { value: String(86400), label: "1 天" },
-  { value: String(7 * 86400), label: "7 天" },
-  { value: String(30 * 86400), label: "30 天" },
+const expiryOptions = () => [
+  { value: "0", label: t("永久有效") },
+  { value: String(3600), label: t("1 小时") },
+  { value: String(86400), label: t("1 天") },
+  { value: String(7 * 86400), label: t("{n} 天", { n: 7 }) },
+  { value: String(30 * 86400), label: t("{n} 天", { n: 30 }) },
 ];
 
 export const shareUrl = (id: string) => absoluteUrl(`/s/${encodeURIComponent(id)}`);
 
-export function CopyButton({ text, label = "复制" }: { text: string; label?: string }) {
+export function CopyButton({ text, label }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -33,7 +34,7 @@ export function CopyButton({ text, label = "复制" }: { text: string; label?: s
       }}
     >
       {copied ? <Check /> : <Copy />}
-      {label}
+      {label ?? t("复制")}
     </Button>
   );
 }
@@ -65,32 +66,32 @@ export function ShareDialog({ item, onOpenChange }: { item: FileItem | null; onO
     <Dialog open={!!item} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>分享</DialogTitle>
+          <DialogTitle>{t("分享")}</DialogTitle>
           <DialogDescription className="truncate">{item?.name}</DialogDescription>
         </DialogHeader>
         {created ? (
           <div className="grid gap-3">
-            <Label>分享链接</Label>
+            <Label>{t("分享链接")}</Label>
             <div className="flex gap-2">
               <Input readOnly value={shareUrl(created.id)} onFocus={(e) => e.target.select()} />
-              <CopyButton text={created.hasPassword ? `${shareUrl(created.id)}  提取码: ${password}` : shareUrl(created.id)} />
+              <CopyButton text={created.hasPassword ? `${shareUrl(created.id)}  ${t("提取码: {password}", { password })}` : shareUrl(created.id)} />
             </div>
-            {created.hasPassword && <p className="text-sm text-muted-foreground">提取码：{password}</p>}
+            {created.hasPassword && <p className="text-sm text-muted-foreground">{t("提取码：{password}", { password })}</p>}
           </div>
         ) : (
           <div className="grid gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="share-pw">提取码（可选）</Label>
-              <Input id="share-pw" placeholder="留空则无需密码" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Label htmlFor="share-pw">{t("提取码（可选）")}</Label>
+              <Input id="share-pw" placeholder={t("留空则无需密码")} value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label>有效期</Label>
+              <Label>{t("有效期")}</Label>
               <Select value={expiry} onValueChange={setExpiry}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {EXPIRY_OPTIONS.map((o) => (
+                  {expiryOptions().map((o) => (
                     <SelectItem key={o.value} value={o.value}>
                       {o.label}
                     </SelectItem>
@@ -102,10 +103,10 @@ export function ShareDialog({ item, onOpenChange }: { item: FileItem | null; onO
         )}
         <DialogFooter>
           {created ? (
-            <Button onClick={() => onOpenChange(false)}>完成</Button>
+            <Button onClick={() => onOpenChange(false)}>{t("完成")}</Button>
           ) : (
             <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-              创建分享
+              {t("创建分享")}
             </Button>
           )}
         </DialogFooter>

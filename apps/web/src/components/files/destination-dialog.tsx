@@ -10,6 +10,7 @@ import { parentPath } from "@/lib/format";
 import { listKey } from "@/lib/query";
 import { FileIcon } from "./file-icon";
 import { PathBreadcrumb } from "./path-breadcrumb";
+import { t } from "@/lib/i18n";
 
 interface Props {
   open: boolean;
@@ -36,7 +37,7 @@ export function DestinationDialog({ open, title, confirmLabel, startPath, pendin
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>选择目标文件夹</DialogDescription>
+          <DialogDescription>{t("选择目标文件夹")}</DialogDescription>
         </DialogHeader>
         <PathBreadcrumb path={path} onNavigate={setPath} />
         <ScrollArea className="h-72 rounded-lg border">
@@ -47,7 +48,7 @@ export function DestinationDialog({ open, title, confirmLabel, startPath, pendin
                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
                 onClick={() => setPath(parentPath(path))}
               >
-                <CornerLeftUp className="size-4" /> 上一级
+                <CornerLeftUp className="size-4" /> {t("上一级")}
               </button>
             )}
             {isPending
@@ -63,12 +64,12 @@ export function DestinationDialog({ open, title, confirmLabel, startPath, pendin
                     <span className="truncate">{d.name}</span>
                   </button>
                 ))}
-            {!isPending && dirs.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">没有子文件夹</p>}
+            {!isPending && dirs.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">{t("没有子文件夹")}</p>}
           </div>
         </ScrollArea>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            取消
+            {t("取消")}
           </Button>
           <Button disabled={pending} onClick={() => onConfirm(path)}>
             {confirmLabel}

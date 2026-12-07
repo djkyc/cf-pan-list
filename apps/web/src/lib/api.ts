@@ -13,6 +13,7 @@ import type {
   User,
   UserInput,
 } from "./types";
+import { t } from "@/lib/i18n";
 
 const TOKEN_KEY = "cf-pan-token";
 
@@ -71,7 +72,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
-    throw new ApiError(0, "NETWORK", "网络错误，请检查连接");
+    throw new ApiError(0, "NETWORK", t("网络错误，请检查连接"));
   }
   return parseResponse<T>(res, opts.silent);
 }

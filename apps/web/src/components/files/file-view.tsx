@@ -10,6 +10,7 @@ import { fileKind, formatDate, formatSize } from "@/lib/format";
 import type { FileItem } from "@/lib/types";
 import { ContextActions, DropdownActions, type FileAction } from "./actions";
 import { FileIcon } from "./file-icon";
+import { t } from "@/lib/i18n";
 
 export type ViewMode = "list" | "grid";
 export type SortKey = "name" | "size" | "modified";
@@ -47,13 +48,13 @@ interface Props {
 }
 
 export function FileView(props: Props) {
-  const { items, loading, view, emptyText = "此文件夹为空" } = props;
+  const { items, loading, view, emptyText } = props;
   if (loading || !items) return view === "grid" ? <GridSkeleton /> : <ListSkeleton />;
   if (items.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 py-20 text-muted-foreground">
         <FolderOpen className="size-10 opacity-40" />
-        <p className="text-sm">{emptyText}</p>
+        <p className="text-sm">{emptyText ?? t("此文件夹为空")}</p>
       </div>
     );
   }
@@ -65,7 +66,7 @@ function RowMenu({ actions }: { actions: FileAction[] }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="更多操作" onClick={(e) => e.stopPropagation()}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("更多操作")} onClick={(e) => e.stopPropagation()}>
           <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
@@ -119,15 +120,15 @@ function ListView({ items, sort, onSortChange, onOpen, actionsFor, selection }: 
           {selection && (
             <TableHead className="w-10">
               <Checkbox
-                aria-label="全选"
+                aria-label={t("全选")}
                 checked={allSelected ? true : someSelected ? "indeterminate" : false}
                 onCheckedChange={(v) => selection.onChange(v ? new Set(items.map((i) => i.path)) : new Set())}
               />
             </TableHead>
           )}
-          <SortHead k="name" label="名称" />
-          <SortHead k="size" label="大小" className="hidden w-28 sm:table-cell" />
-          <SortHead k="modified" label="修改时间" className="hidden w-44 md:table-cell" />
+          <SortHead k="name" label={t("名称")} />
+          <SortHead k="size" label={t("大小")} className="hidden w-28 sm:table-cell" />
+          <SortHead k="modified" label={t("修改时间")} className="hidden w-44 md:table-cell" />
           <TableHead className="w-12" />
         </TableRow>
       </TableHeader>
@@ -141,7 +142,7 @@ function ListView({ items, sort, onSortChange, onOpen, actionsFor, selection }: 
                 {selection && (
                   <TableCell>
                     <Checkbox
-                      aria-label={`选择 ${item.name}`}
+                      aria-label={t("选择 {name}", { name: item.name })}
                       checked={checked}
                       onCheckedChange={() => selection.onChange(toggle(selection.selected, item.path))}
                     />
@@ -191,7 +192,7 @@ function GridView({ items, onOpen, actionsFor, selection }: Props & { items: Fil
             >
               {selection && (
                 <Checkbox
-                  aria-label={`选择 ${item.name}`}
+                  aria-label={t("选择 {name}", { name: item.name })}
                   className={cn("absolute top-2 left-2 bg-background", !checked && "opacity-0 group-hover:opacity-100")}
                   checked={checked}
                   onCheckedChange={() => selection.onChange(toggle(selection.selected, item.path))}

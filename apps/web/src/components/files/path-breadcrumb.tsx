@@ -9,6 +9,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { pathSegments } from "@/lib/format";
+import { t } from "@/lib/i18n";
 
 interface Props {
   path: string;
@@ -16,7 +17,8 @@ interface Props {
   onNavigate: (path: string) => void;
 }
 
-export function PathBreadcrumb({ path, rootLabel = "全部文件", onNavigate }: Props) {
+export function PathBreadcrumb({ path, rootLabel, onNavigate }: Props) {
+  rootLabel ??= t("全部文件");
   const segs = pathSegments(path);
   return (
     <Breadcrumb className="min-w-0">

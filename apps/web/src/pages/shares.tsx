@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/hooks/use-auth";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { t } from "@/lib/i18n";
 import type { Share } from "@/lib/types";
 
 export function SharesPage() {
@@ -25,7 +26,7 @@ export function SharesPage() {
     mutationFn: (id: string) => api.shares.remove(id),
     onSuccess: () => {
       setDeleting(null);
-      toast.success("分享已取消");
+      toast.success(t("分享已取消"));
       void qc.invalidateQueries({ queryKey: ["shares"] });
     },
     onError: (e) => toast.error(errorMessage(e)),
@@ -35,22 +36,22 @@ export function SharesPage() {
 
   return (
     <>
-      <PageHeader title="我的分享" description={isAdmin ? "管理员可查看全部用户的分享" : "管理你创建的分享链接"} />
+      <PageHeader title={t("我的分享")} description={isAdmin ? t("管理员可查看全部用户的分享") : t("管理你创建的分享链接")} />
       {error ? (
         <p className="text-sm text-destructive">{errorMessage(error)}</p>
       ) : isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : data.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted-foreground">还没有分享。在文件列表中选择「分享」即可创建。</p>
+        <p className="py-16 text-center text-sm text-muted-foreground">{t("还没有分享。在文件列表中选择「分享」即可创建。")}</p>
       ) : (
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>文件</TableHead>
-                <TableHead className="hidden md:table-cell">创建者</TableHead>
-                <TableHead className="hidden sm:table-cell">过期时间</TableHead>
-                <TableHead className="hidden w-20 sm:table-cell">访问</TableHead>
+                <TableHead>{t("文件")}</TableHead>
+                <TableHead className="hidden md:table-cell">{t("创建者")}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t("过期时间")}</TableHead>
+                <TableHead className="hidden w-20 sm:table-cell">{t("访问次数")}</TableHead>
                 <TableHead className="w-28" />
               </TableRow>
             </TableHeader>
@@ -66,7 +67,7 @@ export function SharesPage() {
                           <div className="flex items-center gap-1.5">
                             <span className="truncate font-medium">{s.name}</span>
                             {s.hasPassword && <Lock className="size-3.5 shrink-0 text-muted-foreground" />}
-                            {expired && <Badge variant="destructive">已过期</Badge>}
+                            {expired && <Badge variant="destructive">{t("已过期")}</Badge>}
                           </div>
                           <div className="truncate text-xs text-muted-foreground">{s.path}</div>
                         </div>
@@ -74,24 +75,24 @@ export function SharesPage() {
                     </TableCell>
                     <TableCell className="hidden text-muted-foreground md:table-cell">{s.creator}</TableCell>
                     <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">
-                      {s.expiresAt ? formatDate(s.expiresAt) : "永久"}
+                      {s.expiresAt ? formatDate(s.expiresAt) : t("永久")}
                     </TableCell>
                     <TableCell className="hidden tabular-nums sm:table-cell">{s.views}</TableCell>
                     <TableCell className="text-right">
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="复制链接"
-                        onClick={() => navigator.clipboard.writeText(shareUrl(s.id)).then(() => toast.success("链接已复制"))}
+                        aria-label={t("复制链接")}
+                        onClick={() => navigator.clipboard.writeText(shareUrl(s.id)).then(() => toast.success(t("链接已复制")))}
                       >
                         <Copy />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label="打开" asChild>
+                      <Button variant="ghost" size="icon-sm" aria-label={t("打开")} asChild>
                         <a href={shareUrl(s.id)} target="_blank" rel="noreferrer">
                           <ExternalLink />
                         </a>
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label="取消分享" className="text-destructive" onClick={() => setDeleting(s)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={t("取消分享")} className="text-destructive" onClick={() => setDeleting(s)}>
                         <Trash2 />
                       </Button>
                     </TableCell>
@@ -104,9 +105,9 @@ export function SharesPage() {
       )}
       <ConfirmDialog
         open={!!deleting}
-        title="取消分享？"
-        description={`「${deleting?.name ?? ""}」的分享链接将立即失效。`}
-        confirmLabel="取消分享"
+        title={t("取消分享？")}
+        description={t("「{name}」的分享链接将立即失效。", { name: deleting?.name ?? "" })}
+        confirmLabel={t("取消分享")}
         pending={remove.isPending}
         onOpenChange={(o) => !o && setDeleting(null)}
         onConfirm={() => deleting && remove.mutate(deleting.id)}

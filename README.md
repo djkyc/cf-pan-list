@@ -8,6 +8,8 @@
 
 无需服务器，一条命令部署到 Cloudflare 全球边缘网络。
 
+**简体中文** · [English](README.en.md)
+
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/haradakashiwa/cf-pan)
 
 ![文件列表](docs/images/files.png)
@@ -21,7 +23,7 @@
 - **🧩 开放的插件规范**：驱动就是一个实现了 `list` / `link` 等方法的对象。可以随主程序打包，也可以**部署成独立 Worker，通过 Service Binding 热插拔**，不用重新构建主程序。见 [插件规范](docs/PLUGIN_SPEC.md)。
 - **🔐 与 rclone 兼容的加密盘**：crypt 驱动可以给任意存储加一层端到端加密，文件名和内容都加密，密文格式与 rclone 互通。下载时按需解密，支持拖动进度条（Range）。
 - **🗄 WebDAV 与 S3 双协议**：`https://你的域名/dav/` 可以用 Finder、Windows 资源管理器、Infuse 等直接挂载；`https://你的域名/s3` 是 S3 兼容接口，rclone、AWS CLI、Cyberduck 和各类备份软件都能直连，支持分片上传，可突破 100 MB 请求体上限。权限都与网页端一致。
-- **🎨 精致的界面**：React 19 + Tailwind v4 + shadcn/ui，支持深色模式和移动端，界面为中文。
+- **🎨 精致的界面**：React 19 + Tailwind v4 + shadcn/ui，支持深色模式和移动端，界面支持简体中文和英文。
 
 ## 📸 预览
 
@@ -66,6 +68,7 @@
 - S3 兼容接口（`/s3`）：SigV4 签名和预签名链接，每个用户自己管理访问密钥，Bucket 由管理员映射到目录，支持分片上传
 - `openlist` 桥接驱动：本地磁盘、SFTP、SMB 等无法在 Workers 中运行的存储，可经远程 OpenList 接入
 - 完整的 HTTP API，见 [docs/API.md](docs/API.md)
+- 界面支持简体中文和英文，默认跟随浏览器语言
 
 ## 🗂 支持的存储
 
@@ -121,7 +124,7 @@ pnpm run deploy                          # 执行 D1 迁移并部署 Worker
 ```bash
 pnpm install
 pnpm db:migrate:local
-pnpm dev      # wrangler dev (:8787) + vite (:5173)，/api、/d、/dav 代理到 8787
+pnpm dev      # wrangler dev (:8787) + vite (:5173)，/api、/d、/dav、/s3 代理到 8787
 ```
 
 8787 端口被占用时，可以换一组端口：
@@ -138,6 +141,7 @@ cd apps/web && BACKEND_PORT=8799 npx vite --port 5180
 | `pnpm typecheck` | 对所有包做类型检查 |
 | `pnpm gen:plugins` | 根据 `plugins/*` 重新生成驱动注册表 |
 | `pnpm check:plugins` | 校验每个驱动的 manifest，以及声明的能力是否都实现了 |
+| `pnpm check:i18n` | 检查界面文案是否都有英文翻译 |
 | `pnpm docs:drivers` | 根据驱动 manifest 重新生成 `docs/DRIVERS.md` 中的驱动表 |
 
 ## 🗄 WebDAV
@@ -221,6 +225,7 @@ docs/           插件规范 · HTTP API · 驱动兼容矩阵
 - **S3 接口**：只支持 path-style 寻址，不支持版本、ACL、生命周期等 Bucket 配置；不带分隔符的递归列举需要逐个目录遍历，对远程网盘较慢。
 - **无法在 Workers 中运行的存储**：本地磁盘、SFTP、SMB、HalalCloud（gRPC）请经 `openlist` 桥接；FTP 只能连接公网地址；也无法提供 SMB 服务端。
 - **目录缓存**：目录列表在每个 isolate 内缓存 30 秒，其它节点上的修改可能需要点击刷新才能看到。
+- **翻译范围**：界面支持中文和英文；驱动配置项的名称和说明来自各驱动的 manifest，不随界面语言切换。
 
 ## 🙏 致谢
 

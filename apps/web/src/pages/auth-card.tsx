@@ -1,10 +1,12 @@
 import { Cloud } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { t } from "@/lib/i18n";
 
 interface Props {
   title: string;
@@ -33,6 +35,7 @@ export function AuthCard({ title, description, submitLabel, pending, confirm, fo
   return (
     <div className="relative flex min-h-svh items-center justify-center bg-muted/40 p-4">
       <div className="absolute top-3 right-3">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <Card className="w-full max-w-sm">
@@ -46,11 +49,11 @@ export function AuthCard({ title, description, submitLabel, pending, confirm, fo
         <CardContent>
           <form id="auth-form" onSubmit={submit} className="grid gap-4">
             <div className="grid gap-1.5">
-              <Label htmlFor="username">用户名</Label>
+              <Label htmlFor="username">{t("用户名")}</Label>
               <Input id="username" autoComplete="username" required autoFocus value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="password">密码</Label>
+              <Label htmlFor="password">{t("密码")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -63,7 +66,7 @@ export function AuthCard({ title, description, submitLabel, pending, confirm, fo
             </div>
             {confirm && (
               <div className="grid gap-1.5">
-                <Label htmlFor="password2">确认密码</Label>
+                <Label htmlFor="password2">{t("确认密码")}</Label>
                 <Input id="password2" type="password" autoComplete="new-password" required value={password2} onChange={(e) => setPassword2(e.target.value)} />
               </div>
             )}

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Skeleton } from "@/components/ui/skeleton";
 import { fileKind, formatSize, withQuery } from "@/lib/format";
 import type { FileItem } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 /** Text previews read at most this many bytes. */
 const TEXT_LIMIT = 1024 * 1024;
@@ -20,11 +21,11 @@ function TextPreview({ url, size }: { url: string; size: number }) {
     staleTime: Infinity,
   });
   if (isPending) return <Skeleton className="h-[60vh] w-full" />;
-  if (error) return <p className="text-sm text-destructive">无法加载文件内容：{error.message}</p>;
+  if (error) return <p className="text-sm text-destructive">{t("无法加载文件内容：{error}", { error: error.message })}</p>;
   return (
     <pre className="max-h-[70vh] overflow-auto rounded-lg bg-muted p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all">
       {data}
-      {size > TEXT_LIMIT && "\n\n… 文件过大，仅显示前 1 MB"}
+      {size > TEXT_LIMIT && "\n\n… " + t("文件过大，仅显示前 1 MB")}
     </pre>
   );
 }
@@ -44,7 +45,7 @@ function PreviewBody({ item }: { item: FileItem }) {
     case "code":
       return <TextPreview url={url} size={item.size} />;
     default:
-      return <p className="py-10 text-center text-sm text-muted-foreground">该文件类型暂不支持预览</p>;
+      return <p className="py-10 text-center text-sm text-muted-foreground">{t("该文件类型暂不支持预览")}</p>;
   }
 }
 
@@ -60,7 +61,7 @@ export function PreviewDialog({ item, onOpenChange }: { item: FileItem | null; o
                 <span>{formatSize(item.size)}</span>
                 <Button variant="link" size="sm" className="h-auto p-0" asChild>
                   <a href={withQuery(item.url, "dl", "1")}>
-                    <Download /> 下载
+                    <Download /> {t("下载")}
                   </a>
                 </Button>
               </DialogDescription>

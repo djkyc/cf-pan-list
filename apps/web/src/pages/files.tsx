@@ -36,6 +36,7 @@ import { listKey } from "@/lib/query";
 import type { FileItem } from "@/lib/types";
 import { enqueueUploads } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 type DialogState =
   | { type: "mkdir" }
@@ -107,26 +108,26 @@ export function FilesPage() {
 
   const actionsFor = (item: FileItem): FileAction[] => {
     const fixed = item.mountPoint; // mount roots can't be renamed / moved / deleted
-    const a: FileAction[] = [{ key: "open", label: "打开", icon: <ExternalLink />, onSelect: () => open(item) }];
+    const a: FileAction[] = [{ key: "open", label: t("打开"), icon: <ExternalLink />, onSelect: () => open(item) }];
     if (!item.isDir && item.url) {
       const url = item.url;
       a.push(
-        { key: "download", label: "下载", icon: <Download />, onSelect: () => (window.location.href = withQuery(url, "dl", "1")) },
+        { key: "download", label: t("下载"), icon: <Download />, onSelect: () => (window.location.href = withQuery(url, "dl", "1")) },
         {
           key: "link",
-          label: "复制直链",
+          label: t("复制直链"),
           icon: <Link2 />,
-          onSelect: () => navigator.clipboard.writeText(absoluteUrl(url)).then(() => toast.success("链接已复制")),
+          onSelect: () => navigator.clipboard.writeText(absoluteUrl(url)).then(() => toast.success(t("链接已复制"))),
         },
       );
     }
-    if (perms.share) a.push({ key: "share", label: "分享", icon: <Share2 />, onSelect: () => setDialog({ type: "share", item }) });
+    if (perms.share) a.push({ key: "share", label: t("分享"), icon: <Share2 />, onSelect: () => setDialog({ type: "share", item }) });
     if (!fixed && (can.rename || can.move || can.copy)) a.push(null);
-    if (!fixed && can.rename) a.push({ key: "rename", label: "重命名", icon: <Pencil />, onSelect: () => setDialog({ type: "rename", item }) });
-    if (!fixed && can.move) a.push({ key: "move", label: "移动到…", icon: <FolderInput />, onSelect: () => setDialog({ type: "move", paths: [item.path] }) });
-    if (!fixed && can.copy) a.push({ key: "copy", label: "复制到…", icon: <Copy />, onSelect: () => setDialog({ type: "copy", paths: [item.path] }) });
+    if (!fixed && can.rename) a.push({ key: "rename", label: t("重命名"), icon: <Pencil />, onSelect: () => setDialog({ type: "rename", item }) });
+    if (!fixed && can.move) a.push({ key: "move", label: t("移动到…"), icon: <FolderInput />, onSelect: () => setDialog({ type: "move", paths: [item.path] }) });
+    if (!fixed && can.copy) a.push({ key: "copy", label: t("复制到…"), icon: <Copy />, onSelect: () => setDialog({ type: "copy", paths: [item.path] }) });
     if (!fixed && can.remove) {
-      a.push(null, { key: "delete", label: "删除", icon: <Trash2 />, destructive: true, onSelect: () => setDialog({ type: "delete", paths: [item.path] }) });
+      a.push(null, { key: "delete", label: t("删除"), icon: <Trash2 />, destructive: true, onSelect: () => setDialog({ type: "delete", paths: [item.path] }) });
     }
     return a;
   };
@@ -174,23 +175,23 @@ export function FilesPage() {
                 }}
               />
               <Button size="sm" onClick={() => fileInput.current?.click()}>
-                <Upload /> 上传
+                <Upload /> {t("上传")}
               </Button>
             </>
           )}
           {can.mkdir && (
             <Button size="sm" variant="outline" onClick={() => setDialog({ type: "mkdir" })}>
-              <FolderPlus /> 新建文件夹
+              <FolderPlus /> {t("新建文件夹")}
             </Button>
           )}
-          <Button size="icon-sm" variant="outline" aria-label="刷新" disabled={list.isFetching} onClick={refresh}>
+          <Button size="icon-sm" variant="outline" aria-label={t("刷新")} disabled={list.isFetching} onClick={refresh}>
             <RefreshCw className={cn(list.isFetching && "animate-spin")} />
           </Button>
           <ToggleGroup type="single" variant="outline" size="sm" value={view} onValueChange={(v) => v && setView(v as ViewMode)}>
-            <ToggleGroupItem value="list" aria-label="列表视图">
+            <ToggleGroupItem value="list" aria-label={t("列表视图")}>
               <List />
             </ToggleGroupItem>
-            <ToggleGroupItem value="grid" aria-label="网格视图">
+            <ToggleGroupItem value="grid" aria-label={t("网格视图")}>
               <LayoutGrid />
             </ToggleGroupItem>
           </ToggleGroup>
@@ -199,24 +200,24 @@ export function FilesPage() {
 
       {selected.size > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/50 px-3 py-1.5 text-sm">
-          <span>已选择 {selected.size} 项</span>
+          <span>{t("已选择 {count} 项", { count: selected.size })}</span>
           <div className="ml-auto flex flex-wrap items-center gap-1">
             {can.move && !selectionHasMount && (
               <Button size="sm" variant="ghost" onClick={() => setDialog({ type: "move", paths: selectedPaths })}>
-                <FolderInput /> 移动
+                <FolderInput /> {t("移动")}
               </Button>
             )}
             {can.copy && !selectionHasMount && (
               <Button size="sm" variant="ghost" onClick={() => setDialog({ type: "copy", paths: selectedPaths })}>
-                <Copy /> 复制
+                <Copy /> {t("复制")}
               </Button>
             )}
             {can.remove && !selectionHasMount && (
               <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDialog({ type: "delete", paths: selectedPaths })}>
-                <Trash2 /> 删除
+                <Trash2 /> {t("删除")}
               </Button>
             )}
-            <Button size="icon-sm" variant="ghost" aria-label="取消选择" onClick={() => setSelected(new Set())}>
+            <Button size="icon-sm" variant="ghost" aria-label={t("取消选择")} onClick={() => setSelected(new Set())}>
               <X />
             </Button>
           </div>
@@ -228,7 +229,7 @@ export function FilesPage() {
           <p className="text-sm text-destructive">{errorMessage(list.error)}</p>
           {path !== "/" && (
             <Button variant="outline" size="sm" onClick={() => goto(parentPath(path))}>
-              返回上一级
+              {t("返回上一级")}
             </Button>
           )}
         </div>
@@ -242,7 +243,7 @@ export function FilesPage() {
           onOpen={open}
           actionsFor={actionsFor}
           selection={can.move || can.copy || can.remove ? { selected, onChange: setSelected } : undefined}
-          emptyText={can.upload ? "此文件夹为空，拖拽文件到这里上传" : "此文件夹为空"}
+          emptyText={can.upload ? t("此文件夹为空，拖拽文件到这里上传") : t("此文件夹为空")}
         />
       )}
 
@@ -250,7 +251,7 @@ export function FilesPage() {
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-primary bg-background/80">
           <div className="flex flex-col items-center gap-2 text-primary">
             <Upload className="size-8" />
-            <span className="text-sm font-medium">松开以上传到当前文件夹</span>
+            <span className="text-sm font-medium">{t("松开以上传到当前文件夹")}</span>
           </div>
         </div>
       )}
@@ -259,14 +260,14 @@ export function FilesPage() {
 
       <NameDialog
         open={dialog?.type === "mkdir"}
-        title="新建文件夹"
+        title={t("新建文件夹")}
         pending={op.isPending}
         onOpenChange={(o) => !o && close()}
         onSubmit={(name) => op.mutate(() => api.fs.mkdir(joinPath(path, name)))}
       />
       <NameDialog
         open={dialog?.type === "rename"}
-        title="重命名"
+        title={t("重命名")}
         initial={dialog?.type === "rename" ? dialog.item.name : ""}
         pending={op.isPending}
         onOpenChange={(o) => !o && close()}
@@ -274,8 +275,8 @@ export function FilesPage() {
       />
       <DestinationDialog
         open={dialog?.type === "move" || dialog?.type === "copy"}
-        title={dialog?.type === "copy" ? "复制到" : "移动到"}
-        confirmLabel={dialog?.type === "copy" ? "复制到此处" : "移动到此处"}
+        title={dialog?.type === "copy" ? t("复制到") : t("移动到")}
+        confirmLabel={dialog?.type === "copy" ? t("复制到此处") : t("移动到此处")}
         startPath={path}
         pending={op.isPending}
         onOpenChange={(o) => !o && close()}
@@ -286,11 +287,11 @@ export function FilesPage() {
       />
       <ConfirmDialog
         open={dialog?.type === "delete"}
-        title="确认删除？"
+        title={t("确认删除？")}
         description={
           dialog?.type === "delete" && dialog.paths.length === 1
-            ? `将永久删除「${dialog.paths[0].slice(dialog.paths[0].lastIndexOf("/") + 1)}」，此操作无法撤销。`
-            : `将永久删除选中的 ${dialog?.type === "delete" ? dialog.paths.length : 0} 项，此操作无法撤销。`
+            ? t("将永久删除「{name}」，此操作无法撤销。", { name: dialog.paths[0].slice(dialog.paths[0].lastIndexOf("/") + 1) })
+            : t("将永久删除选中的 {count} 项，此操作无法撤销。", { count: dialog?.type === "delete" ? dialog.paths.length : 0 })
         }
         pending={op.isPending}
         onOpenChange={(o) => !o && close()}

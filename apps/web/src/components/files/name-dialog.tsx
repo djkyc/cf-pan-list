@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { t } from "@/lib/i18n";
 
 interface Props {
   open: boolean;
@@ -46,7 +47,7 @@ export function NameDialog({ open, title, initial = "", pending, onOpenChange, o
         </form>
         <DialogFooter>
           <Button type="submit" form="name-form" disabled={invalid || pending}>
-            确定
+            {t("确定")}
           </Button>
         </DialogFooter>
       </DialogContent>

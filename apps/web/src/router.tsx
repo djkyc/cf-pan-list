@@ -2,6 +2,7 @@ import { Link, Navigate, Outlet, createBrowserRouter } from "react-router";
 import { AppLayout, RequireAdmin } from "@/components/app-layout";
 import { Button } from "@/components/ui/button";
 import { AuthProvider } from "@/hooks/use-auth";
+import { t } from "@/lib/i18n";
 import { FilesPage } from "@/pages/files";
 import { LoginPage } from "@/pages/login";
 import { SetupPage } from "@/pages/setup";
@@ -18,9 +19,9 @@ function NotFound() {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-3">
       <p className="text-4xl font-semibold">404</p>
-      <p className="text-muted-foreground">页面不存在</p>
+      <p className="text-muted-foreground">{t("页面不存在")}</p>
       <Button variant="outline" asChild>
-        <Link to="/files">返回首页</Link>
+        <Link to="/files">{t("返回首页")}</Link>
       </Button>
     </div>
   );

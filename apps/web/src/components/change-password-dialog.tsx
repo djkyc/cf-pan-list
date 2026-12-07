@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage, tokenStore } from "@/lib/api";
+import { t } from "@/lib/i18n";
 
 export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [oldPassword, setOld] = useState("");
@@ -17,7 +18,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
     onSuccess: ({ token }) => {
       // The server signs out all other sessions and returns a new token for this one.
       tokenStore.set(token);
-      toast.success("密码已修改，其他设备已退出登录");
+      toast.success(t("密码已修改，其他设备已退出登录"));
       onOpenChange(false);
       setOld("");
       setNew("");
@@ -28,7 +29,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (newPassword !== confirm) return toast.error("两次输入的新密码不一致");
+    if (newPassword !== confirm) return toast.error(t("两次输入的新密码不一致"));
     mutation.mutate();
   };
 
@@ -36,25 +37,25 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>修改密码</DialogTitle>
+          <DialogTitle>{t("修改密码")}</DialogTitle>
         </DialogHeader>
         <form id="change-password" onSubmit={submit} className="grid gap-3">
           <div className="grid gap-1.5">
-            <Label htmlFor="old-pw">当前密码</Label>
+            <Label htmlFor="old-pw">{t("当前密码")}</Label>
             <Input id="old-pw" type="password" autoComplete="current-password" required value={oldPassword} onChange={(e) => setOld(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="new-pw">新密码</Label>
+            <Label htmlFor="new-pw">{t("新密码")}</Label>
             <Input id="new-pw" type="password" autoComplete="new-password" required minLength={6} value={newPassword} onChange={(e) => setNew(e.target.value)} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="confirm-pw">确认新密码</Label>
+            <Label htmlFor="confirm-pw">{t("确认新密码")}</Label>
             <Input id="confirm-pw" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           </div>
         </form>
         <DialogFooter>
           <Button type="submit" form="change-password" disabled={mutation.isPending}>
-            保存
+            {t("保存")}
           </Button>
         </DialogFooter>
       </DialogContent>
