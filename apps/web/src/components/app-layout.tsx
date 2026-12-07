@@ -1,4 +1,4 @@
-import { ChevronsUpDown, Cloud, FolderOpen, HardDrive, KeyRound, LogIn, LogOut, Settings, Share2, Users } from "lucide-react";
+import { ChevronsUpDown, Cloud, FolderOpen, HardDrive, KeyRound, KeySquare, LogIn, LogOut, Settings, Share2, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router";
 import { ChangePasswordDialog } from "@/components/change-password-dialog";
@@ -129,6 +129,9 @@ export function AppLayout() {
   const main: NavEntry[] = [{ to: "/files", label: "文件", icon: <FolderOpen /> }];
   if (user.role !== "guest" && (user.perms.share || isAdmin)) {
     main.push({ to: "/shares", label: "我的分享", icon: <Share2 /> });
+  }
+  if (user.role !== "guest" && (info?.s3Enabled || isAdmin)) {
+    main.push({ to: "/s3-keys", label: "S3 访问密钥", icon: <KeySquare /> });
   }
   const admin: NavEntry[] = [
     { to: "/admin/mounts", label: "存储挂载", icon: <HardDrive /> },

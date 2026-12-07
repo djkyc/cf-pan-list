@@ -88,6 +88,8 @@ interface Settings {
   linkExpiry: number;    // seconds a signed download URL stays valid, 0 = forever
   webdavEnabled: boolean;
   webdavRedirect: boolean; // WebDAV GET may 302 to the storage instead of proxying
+  s3Enabled: boolean;      // S3-compatible API at /s3
+  s3Buckets: { name: string; path: string }[]; // bucket → folder, relative to each user's base path
 }
 ```
 
@@ -148,6 +150,45 @@ Admins/users may also call `/d/...` with a Bearer token instead of `sign`.
 - GET is proxied through the Worker unless the admin enables `webdavRedirect`.
 - PUT bodies are limited by the Worker request size (100 MB on Free/Pro); WebDAV has no chunking.
 - Settings: `webdavEnabled` (default true), `webdavRedirect` (default false); `/api/public/info` exposes `webdavEnabled`.
+
+## S3-compatible API
+
+`/s3` serves the tree to S3 clients (rclone, AWS CLI/SDKs, boto3, Cyberduck, …).
+
+- Addressing: **path-style only**, endpoint `https://<host>/s3` → `https://<host>/s3/<bucket>/<key>`.
+  Any region name is accepted (`auto`, `us-east-1`, …).
+- Buckets: configured by the admin in `s3Buckets` (default `[{ name: "cf-pan", path: "/" }]`).
+  Each bucket is a folder resolved inside the caller's base path. Buckets cannot be created or
+  deleted over S3 (`CreateBucket` on a configured bucket succeeds as a no-op).
+- Auth: AWS Signature V4, by header or presigned URL (up to 7 days). SigV2 and anonymous requests
+  are rejected. Keys are per user (see below) and carry the user's `write`/`delete` permissions.
+- Operations: ListBuckets, HeadBucket, GetBucketLocation, GetBucketVersioning, ListObjects v1/v2
+  (`prefix`, `delimiter=/` or none, `max-keys`, `continuation-token`/`start-after`/`marker`,
+  `encoding-type=url`), GetObject (Range, `If-Match`/`If-None-Match`, `response-*` overrides),
+  HeadObject, PutObject (incl. `aws-chunked` streaming bodies), CopyObject, DeleteObject,
+  DeleteObjects, CreateMultipartUpload / UploadPart / CompleteMultipartUpload /
+  AbortMultipartUpload / ListMultipartUploads / ListParts (always empty).
+- Folders: S3 has none. Missing parent folders are created on write; `PUT key/` (empty) creates a
+  folder; `DELETE key/` removes a folder only when it is empty. Recursive listings (no delimiter)
+  walk at most 40 folders per request and continue via the continuation token.
+- ETag: the file's MD5 when the storage reports one (PutObject always returns the MD5 of the body),
+  otherwise an opaque `"<mtime>-<size>"` token.
+- Multipart: on R2 and S3 mounts parts go straight to the storage's own multipart API. For every
+  other storage the parts are staged in the default R2 bucket (`BUCKET`, under `.cf-pan/`) and
+  streamed to the target on completion; the Complete response keeps the connection alive with
+  whitespace and reports failures as an `<Error>` document in the 200 body, as S3 does.
+- Errors are S3 XML (`NoSuchKey`, `NoSuchBucket`, `AccessDenied`, `SignatureDoesNotMatch`, …).
+
+### Access keys (`/api/s3keys`, signed-in users, not guests)
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/s3keys` | – | `{ enabled, buckets: {name,path}[], keys: { accessKey, name, createdAt, lastUsedAt }[] }` |
+| POST | `/api/s3keys` | `{ name? }` | `{ accessKey, secretKey, name, createdAt, lastUsedAt }` (201; the secret is only returned here) |
+| DELETE | `/api/s3keys/:accessKey` | – | `{}` |
+
+At most 20 keys per user; deleting a user deletes their keys. The secret is stored in D1 in plain
+form because SigV4 needs it as an HMAC key.
 
 ## Shares
 

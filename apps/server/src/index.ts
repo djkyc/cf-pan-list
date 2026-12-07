@@ -7,6 +7,8 @@ import { authRoutes, publicRoutes } from "./routes/auth";
 import { download } from "./routes/download";
 import { fsRoutes } from "./routes/fs";
 import { publicShareRoutes, shareRoutes } from "./routes/shares";
+import { s3 } from "./routes/s3";
+import { s3KeyRoutes } from "./routes/s3keys";
 import { webdav } from "./routes/webdav";
 
 const app = new Hono<AppEnv>();
@@ -30,10 +32,14 @@ app.route("/api/fs", fsRoutes);
 app.route("/api/shares", shareRoutes);
 app.route("/api/s", publicShareRoutes);
 app.route("/api/admin", adminRoutes);
+app.route("/api/s3keys", s3KeyRoutes);
 app.get("/d/*", download);
 // WebDAV does its own (Basic) auth and must accept PROPFIND, MKCOL, LOCK…
 app.all("/dav", webdav);
 app.all("/dav/*", webdav);
+// S3-compatible API (path-style, SigV4 with per-user access keys).
+app.all("/s3", s3);
+app.all("/s3/*", s3);
 
 app.all("/api/*", () => {
   throw new ApiError(404, "NOT_FOUND", "unknown API endpoint");

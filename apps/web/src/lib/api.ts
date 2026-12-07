@@ -1,4 +1,6 @@
 import type {
+  S3Bucket,
+  S3Key,
   DriverManifest,
   FileItem,
   ListResult,
@@ -128,6 +130,12 @@ export const api = {
     remove: (id: string) => request<Empty>(`/shares/${encodeURIComponent(id)}`, { method: "DELETE" }),
     view: (id: string, path: string, password?: string) =>
       request<ShareView>(`/s/${encodeURIComponent(id)}`, { query: { path, password }, silent: true }),
+  },
+
+  s3keys: {
+    list: () => request<{ enabled: boolean; buckets: S3Bucket[]; keys: S3Key[] }>("/s3keys"),
+    create: (name: string) => request<S3Key & { secretKey: string }>("/s3keys", { body: { name } }),
+    remove: (accessKey: string) => request<Empty>(`/s3keys/${encodeURIComponent(accessKey)}`, { method: "DELETE" }),
   },
 
   admin: {

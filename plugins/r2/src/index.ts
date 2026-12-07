@@ -91,6 +91,7 @@ export default defineDriver<Config>({
         do {
           const r = await bucket.list({ prefix, delimiter: "/", cursor, include: ["httpMetadata"] });
           for (const d of r.delimitedPrefixes) {
+            if (d === ".cf-pan/") continue; // host-internal scratch space (S3 multipart staging)
             out.push({ name: d.slice(prefix.length, -1), size: 0, isDir: true });
           }
           for (const o of r.objects) {

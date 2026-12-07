@@ -180,7 +180,11 @@ export const adminRoutes = new Hono<AppEnv>()
     if (id === me.id) throw badRequest("you cannot delete yourself");
     const r = await c.env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();
     if (!r.meta.changes) throw notFound("user not found");
-    await c.env.DB.prepare("DELETE FROM shares WHERE user_id = ?").bind(id).run();
+    await c.env.DB.batch([
+      c.env.DB.prepare("DELETE FROM shares WHERE user_id = ?").bind(id),
+      c.env.DB.prepare("DELETE FROM s3_keys WHERE user_id = ?").bind(id),
+      c.env.DB.prepare("DELETE FROM s3_uploads WHERE user_id = ?").bind(id),
+    ]);
     return ok(c, {});
   })
 

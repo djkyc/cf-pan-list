@@ -14,6 +14,8 @@ export default defineConfig({
       "/api": backend,
       "/d/": backend,
       "/dav": backend,
+      // xfwd: S3 clients sign the Host header; the Worker checks X-Forwarded-Host in dev.
+      "^/s3(/|$)": { target: backend, xfwd: true },
     },
   },
   build: { outDir: "dist" },

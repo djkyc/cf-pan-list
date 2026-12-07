@@ -26,7 +26,7 @@ function checkCredentials(body: { username?: string; password?: string }) {
 
 export const publicRoutes = new Hono<AppEnv>().get("/info", async (c) => {
   const s = await getSettings(c.env);
-  return ok(c, { siteTitle: s.siteTitle, guestEnabled: s.guestEnabled, webdavEnabled: s.webdavEnabled, initialized: await isInitialized(c.env.DB), version: VERSION });
+  return ok(c, { siteTitle: s.siteTitle, guestEnabled: s.guestEnabled, webdavEnabled: s.webdavEnabled, s3Enabled: s.s3Enabled, initialized: await isInitialized(c.env.DB), version: VERSION });
 });
 
 export const authRoutes = new Hono<AppEnv>()

@@ -324,6 +324,12 @@ export class VFS {
     return { inst, sub, mp, dir, name: basename(sub) };
   }
 
+  /** Driver name of the mount serving `path` and whether it implements multipart uploads. */
+  async driverInfo(path: string): Promise<{ driver: string; multipart: boolean }> {
+    const { inst } = await this.mounted(path);
+    return { driver: inst.mount.driver, multipart: !!inst.driver.multipart };
+  }
+
   async multipartInit(path: string, size: number, mime?: string) {
     const t = await this.multipartTarget(path);
     const r = await t.mp.init(t.dir, t.name, size, mime);

@@ -117,12 +117,27 @@ export interface Settings {
   linkExpiry: number;
   webdavEnabled: boolean;
   webdavRedirect: boolean;
+  s3Enabled: boolean;
+  s3Buckets: S3Bucket[];
+}
+
+export interface S3Bucket {
+  name: string;
+  path: string;
+}
+
+export interface S3Key {
+  accessKey: string;
+  name: string;
+  createdAt: number;
+  lastUsedAt: number | null;
 }
 
 export interface PublicInfo {
   siteTitle: string;
   guestEnabled: boolean;
   webdavEnabled: boolean;
+  s3Enabled: boolean;
   initialized: boolean;
   version: string;
 }

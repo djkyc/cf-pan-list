@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { infoKey } from "@/hooks/use-auth";
 import { api, errorMessage } from "@/lib/api";
-import { copyText, webdavUrl } from "@/lib/clipboard";
+import { copyText, s3Url, webdavUrl } from "@/lib/clipboard";
 import type { Settings } from "@/lib/types";
 
 const settingsKey = ["admin", "settings"] as const;
@@ -127,6 +128,79 @@ export function SettingsPage() {
             </div>
             <p className="text-xs text-muted-foreground">
               Workers 单个请求体上限 100 MB（Free/Pro 套餐），WebDAV 客户端不会分片，更大的文件请通过网页上传。
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>S3 兼容接口</CardTitle>
+            <CardDescription>
+              用 rclone、AWS CLI、Cyberduck 等 S3 客户端访问网盘（path-style、SigV4）。用户在「S3 访问密钥」页面自行创建密钥，根目录与权限同样生效。
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="s3-enabled">启用 S3 接口</Label>
+              <Switch id="s3-enabled" checked={form.s3Enabled} onCheckedChange={(v) => set("s3Enabled", v)} />
+            </div>
+            <div className="grid gap-1.5">
+              <Label>Endpoint</Label>
+              <div className="flex gap-2">
+                <Input readOnly value={s3Url()} className="font-mono" disabled={!form.s3Enabled} />
+                <Button type="button" variant="outline" disabled={!form.s3Enabled} onClick={() => copyText(s3Url(), "S3 Endpoint 已复制")}>
+                  复制
+                </Button>
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>Bucket</Label>
+              <p className="text-xs text-muted-foreground">
+                每个 Bucket 对应一个目录，路径相对于各用户的根目录。名称只能包含小写字母、数字、"." 和 "-"（3–63 位）。
+              </p>
+              {form.s3Buckets.map((b, i) => (
+                <div key={i} className="flex gap-2">
+                  <Input
+                    aria-label="Bucket 名称"
+                    placeholder="bucket-name"
+                    className="w-40 font-mono"
+                    value={b.name}
+                    disabled={!form.s3Enabled}
+                    onChange={(e) => set("s3Buckets", form.s3Buckets.map((x, j) => (j === i ? { ...x, name: e.target.value.toLowerCase() } : x)))}
+                  />
+                  <Input
+                    aria-label="目录"
+                    placeholder="/"
+                    className="flex-1"
+                    value={b.path}
+                    disabled={!form.s3Enabled}
+                    onChange={(e) => set("s3Buckets", form.s3Buckets.map((x, j) => (j === i ? { ...x, path: e.target.value } : x)))}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="删除 Bucket"
+                    disabled={!form.s3Enabled}
+                    onClick={() => set("s3Buckets", form.s3Buckets.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              ))}
+              <div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={!form.s3Enabled}
+                  onClick={() => set("s3Buckets", [...form.s3Buckets, { name: "", path: "/" }])}
+                >
+                  <Plus /> 添加 Bucket
+                </Button>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              大文件请让客户端使用分片上传（rclone、AWS CLI 默认会）。目标是 R2 或 S3 存储时分片直接写入；其它存储会先暂存在默认 R2 桶中，完成时再整体写入。
             </p>
           </CardContent>
         </Card>

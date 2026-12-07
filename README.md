@@ -4,7 +4,7 @@
 
 **运行在 Cloudflare Workers 上的开源网盘**
 
-默认存储到 R2 · 内置 82 种存储驱动，覆盖 OpenList 支持的存储 · WebDAV · shadcn/ui 界面
+默认存储到 R2 · 内置 82 种存储驱动，覆盖 OpenList 支持的存储 · WebDAV · S3 兼容接口 · shadcn/ui 界面
 
 无需服务器，一条命令部署到 Cloudflare 全球边缘网络。
 
@@ -20,7 +20,7 @@
 - **🔌 82 个存储驱动，兼容 OpenList**：OpenList 的 86 个驱动目录中，81 个已原生移植为 TypeScript 插件。115、123、阿里云盘、夸克、百度网盘、天翼云盘、迅雷、PikPak、OneDrive、Google Drive、S3、WebDAV、FTP、MEGA……都能挂载到同一棵目录树里。
 - **🧩 开放的插件规范**：驱动就是一个实现了 `list` / `link` 等方法的对象。可以随主程序打包，也可以**部署成独立 Worker，通过 Service Binding 热插拔**，不用重新构建主程序。见 [插件规范](docs/PLUGIN_SPEC.md)。
 - **🔐 与 rclone 兼容的加密盘**：crypt 驱动可以给任意存储加一层端到端加密，文件名和内容都加密，密文格式与 rclone 互通。下载时按需解密，支持拖动进度条（Range）。
-- **🗄 WebDAV**：`https://你的域名/dav/`，可以用 Finder、Windows 资源管理器、rclone、Infuse 等直接挂载，权限与网页端一致。
+- **🗄 WebDAV 与 S3 双协议**：`https://你的域名/dav/` 可以用 Finder、Windows 资源管理器、Infuse 等直接挂载；`https://你的域名/s3` 是 S3 兼容接口，rclone、AWS CLI、Cyberduck 和各类备份软件都能直连，支持分片上传，可突破 100 MB 请求体上限。权限都与网页端一致。
 - **🎨 精致的界面**：React 19 + Tailwind v4 + shadcn/ui，支持深色模式和移动端，界面为中文。
 
 ## 📸 预览
@@ -63,6 +63,7 @@
 
 **协议与集成**
 - WebDAV 服务端（`/dav/`）
+- S3 兼容接口（`/s3`）：SigV4 签名和预签名链接，每个用户自己管理访问密钥，Bucket 由管理员映射到目录，支持分片上传
 - `openlist` 桥接驱动：本地磁盘、SFTP、SMB 等无法在 Workers 中运行的存储，可经远程 OpenList 接入
 - 完整的 HTTP API，见 [docs/API.md](docs/API.md)
 
@@ -150,6 +151,31 @@ cd apps/web && BACKEND_PORT=8799 npx vite --port 5180
 
 用户名和密码与网页登录相同。可在「站点设置」中开关 WebDAV，并选择下载走 Worker 中转还是 302 直链。
 
+## 🪣 S3 兼容接口
+
+1. 管理员在「站点设置 → S3 兼容接口」中启用接口并配置 Bucket。默认有一个 `cf-pan` Bucket，对应各用户的根目录。
+2. 用户在侧边栏「S3 访问密钥」页面创建密钥。Secret 只显示一次。
+3. 客户端选择 path-style 寻址，Region 随意填写：
+
+```ini
+# rclone.conf
+[cf-pan]
+type = s3
+provider = Other
+endpoint = https://你的域名/s3
+access_key_id = CFP…
+secret_access_key = …
+force_path_style = true
+```
+
+```bash
+aws s3 ls s3://cf-pan/ --endpoint-url https://你的域名/s3
+```
+
+- 大文件请让客户端分片上传（rclone、AWS CLI 默认就会）。目标是 R2 或 S3 存储时，分片直接写入存储；其它存储会先把分片暂存在默认 R2 桶中，完成时再一次性写入。
+- 只支持 SigV4 签名。boto3 需要设置 `signature_version="s3v4"`。
+- 支持的操作见 [docs/API.md](docs/API.md#s3-compatible-api)。
+
 ## 🔌 编写驱动插件
 
 ```ts
@@ -179,7 +205,7 @@ export default defineDriver<{ url: string }>({
 
 ```
 wrangler.jsonc  Worker 配置（D1、R2、静态资源；一键部署按钮读取它）
-apps/server     Hono Worker：鉴权、虚拟文件系统、挂载管理、下载代理、WebDAV（D1 存元数据）
+apps/server     Hono Worker：鉴权、虚拟文件系统、挂载管理、下载代理、WebDAV、S3 接口（D1 存元数据）
 apps/web        Vite + React 19 + Tailwind v4 + shadcn/ui（以 Workers Static Assets 提供）
 packages/sdk    @cf-pan/sdk：驱动插件 SDK（类型、错误、哈希 / 流工具、远程插件入口）
 plugins/*       82 个内置驱动
@@ -191,7 +217,8 @@ docs/           插件规范 · HTTP API · 驱动兼容矩阵
 
 - **驱动成熟度**：第三方驱动都是从 OpenList 源码移植的，大多数**尚未用真实账号验证**，请视为 beta；遇到问题欢迎提 Issue。R2 和 alias / crypt / chunk / strm 已有端到端测试。
 - **大文件上传**：部分国内网盘（115、123、夸克、WPS 等）的上传接口要求先提供整个文件的哈希，这些驱动目前单文件上传上限约 64–100 MB。
-- **WebDAV 上传**：WebDAV 协议没有分片，单文件受 Workers 请求体限制（Free / Pro 套餐 100 MB），更大的文件请用网页上传。
+- **WebDAV 上传**：WebDAV 协议没有分片，单文件受 Workers 请求体限制（Free / Pro 套餐 100 MB）。更大的文件请用网页上传，或用 S3 接口分片上传。
+- **S3 接口**：只支持 path-style 寻址，不支持版本、ACL、生命周期等 Bucket 配置；不带分隔符的递归列举需要逐个目录遍历，对远程网盘较慢。
 - **无法在 Workers 中运行的存储**：本地磁盘、SFTP、SMB、HalalCloud（gRPC）请经 `openlist` 桥接；FTP 只能连接公网地址；也无法提供 SMB 服务端。
 - **目录缓存**：目录列表在每个 isolate 内缓存 30 秒，其它节点上的修改可能需要点击刷新才能看到。
 

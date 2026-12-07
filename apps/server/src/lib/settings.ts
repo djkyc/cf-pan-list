@@ -12,6 +12,31 @@ export interface Settings {
   webdavEnabled: boolean;
   /** WebDAV GET may 302 to upstream links (saves Worker bandwidth; some clients can't follow). */
   webdavRedirect: boolean;
+  /** Serve an S3-compatible API at /s3 (path-style, SigV4 with per-user access keys). */
+  s3Enabled: boolean;
+  /** S3 bucket name → directory, relative to each user's base path. */
+  s3Buckets: S3Bucket[];
+}
+
+export interface S3Bucket {
+  name: string;
+  path: string;
+}
+
+/** S3 bucket naming rules (lowercase letters, digits, dots and hyphens; 3–63 chars). */
+export const BUCKET_NAME = /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/;
+
+function validateBuckets(v: unknown): S3Bucket[] {
+  if (!Array.isArray(v)) throw badRequest("s3Buckets must be an array");
+  const seen = new Set<string>();
+  return v.map((b) => {
+    const name = String(b?.name ?? "").trim();
+    const path = String(b?.path ?? "").trim() || "/";
+    if (!BUCKET_NAME.test(name)) throw badRequest(`invalid bucket name "${name}": use 3–63 lowercase letters, digits, "." or "-"`);
+    if (seen.has(name)) throw badRequest(`duplicate bucket "${name}"`);
+    seen.add(name);
+    return { name, path: path.startsWith("/") ? path : "/" + path };
+  });
 }
 
 const DEFAULTS: Settings = {
@@ -21,6 +46,8 @@ const DEFAULTS: Settings = {
   linkExpiry: 4 * 3600,
   webdavEnabled: true,
   webdavRedirect: false,
+  s3Enabled: true,
+  s3Buckets: [{ name: "cf-pan", path: "/" }],
 };
 
 let cache: { at: number; value: Settings } | null = null;
@@ -42,10 +69,11 @@ export async function updateSettings(env: Env, patch: Partial<Settings>): Promis
   for (const [k, v] of Object.entries(patch)) {
     if (!(k in DEFAULTS) || v === undefined) continue;
     if (typeof v !== typeof (DEFAULTS as any)[k]) throw badRequest(`invalid value for ${k}`);
+    const value = k === "s3Buckets" ? validateBuckets(v) : v;
     stmts.push(
       env.DB.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(
         k,
-        JSON.stringify(v),
+        JSON.stringify(value),
       ),
     );
   }

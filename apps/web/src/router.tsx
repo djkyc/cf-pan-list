@@ -39,6 +39,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/files" replace /> },
           { path: "/files/*", element: <FilesPage /> },
           { path: "/shares", lazy: () => import("@/pages/shares").then((m) => ({ Component: m.SharesPage })) },
+          { path: "/s3-keys", lazy: () => import("@/pages/s3-keys").then((m) => ({ Component: m.S3KeysPage })) },
           {
             path: "/admin",
             element: <RequireAdmin />,
