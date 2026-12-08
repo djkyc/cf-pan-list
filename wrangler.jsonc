@@ -21,7 +21,7 @@
     {
       "binding": "DB",
       "database_name": "cf-pan",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "ecb6283d-e3e8-46bf-a26f-3af3a81d98e3",
       "migrations_dir": "apps/server/migrations"
     }
   ],
